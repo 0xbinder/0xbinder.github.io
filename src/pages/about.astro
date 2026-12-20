@@ -1,22 +1,53 @@
 ---
 import Base from '../layouts/Base.astro';
+import Mascot from '../components/Mascot.astro';
+import Socials from '../components/Socials.astro';
 import { site } from '../config';
+import { getPosts } from '../lib/posts';
 import { url } from '../lib/url';
+import '../styles/about.css';
+
+const posts = await getPosts();
+const words = posts.reduce((n, p) => n + (p.body ?? '').split(/\s+/).length, 0);
+const topics = new Set(posts.flatMap((p) => p.data.categories)).size;
+const since = posts.length ? Math.min(...posts.map((p) => p.data.date.getUTCFullYear())) : new Date().getFullYear();
+const stats = [
+  [posts.length, posts.length === 1 ? 'writeup' : 'writeups'],
+  [topics, topics === 1 ? 'topic' : 'topics'],
+  [since, 'writing since'],
+  [words >= 1000 ? `${(words / 1000).toFixed(1)}k` : words, 'words so far'],
+];
 ---
 <Base title="About" description={site.bio}>
-  <main class="wrap">
-    <header class="page-head">
-      <h1>About</h1>
-      <p class="lede">{site.bio}</p>
-    </header>
-    <div class="post"><div class="prose">
-      {/* Edit the text below to make it yours. */}
-      <h2>What you'll find here</h2>
-      <p>Android internals such as Binder, intents and ADB. Mobile app testing: SSL pinning bypasses, Frida hooking and APK reversing. And writeups from CTFs and labs, written as I solved them, including the wrong turns.</p>
-      <h2>How I write</h2>
-      <p>Each post follows the path I took, with commands and screenshots. Flags stay blurred until you click them, so you can read along without spoilers.</p>
-      <h2>Elsewhere</h2>
-      <p><a href={site.github}>GitHub</a>, or follow along with the <a href={url('rss.xml')}>RSS feed</a>.</p>
-    </div></div>
+  <main class="wrap about-fill">
+    <section class="a-hero">
+      <div class="a-copy">
+        <h1>Hi, I'm <em>{site.name}</em>.</h1>
+        <p class="lede">{site.bio}</p>
+        <ul class="roles">{site.roles.map((r) => <li>{r}</li>)}</ul>
+        <Socials />
+      </div>
+      <div class="portrait" data-portrait>
+        {site.aboutImage ? <img class="me" src={url(site.aboutImage)} alt={site.name} /> : <Mascot />}
+      </div>
+    </section>
+
+    <div class="stats">
+      {stats.map(([n, l]) => <div><b>{n}</b><span>{l}</span></div>)}
+    </div>
   </main>
 </Base>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const eyes = document.querySelector<SVGElement>('[data-eyes]');
+  const wrap = document.querySelector<HTMLElement>('[data-portrait]');
+  if (eyes && wrap && !reduce) {
+    addEventListener('pointermove', (e) => {
+      const r = wrap.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.4);
+      const m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / 300) * 6;
+      eyes.style.transform = `translate(${(dx / m) * k}px,${(dy / m) * k}px)`;
+    }, { passive: true });
+  }
+</script>

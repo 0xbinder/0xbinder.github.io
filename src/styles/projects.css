@@ -1,0 +1,28 @@
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:1.25rem;padding-bottom:5rem}
+.proj{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;transition:border-color .15s,transform .15s}
+.proj:hover{border-color:var(--accent);transform:translateY(-2px)}
+.proj.ph{opacity:.6;border-style:dashed}
+.proj-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--line)}
+.proj-body{display:flex;flex-direction:column;gap:.6rem;padding:1.4rem 1.5rem 1.5rem;flex:1;min-width:0}
+.proj-meta{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.9rem;color:var(--muted)}
+.proj h2{margin:0;font-size:1.6rem;line-height:1.15;letter-spacing:-.025em;font-weight:650}
+.proj p{margin:0;font-family:var(--serif);font-size:1.05rem;line-height:1.6;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:.4rem}
+.status::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor}
+.status.active{color:var(--tip)}
+.status.wip{color:var(--accent)}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;margin:.4rem 0 0;padding:0}
+.tags li{font-size:.82rem;padding:.2rem .65rem;border-radius:999px;border:1px solid var(--line)}
+.proj-links{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;margin-top:auto;padding-top:1rem}
+.proj-links a{color:var(--accent);font-weight:600;text-underline-offset:.2em}
+.proj.featured{grid-column:1/-1;flex-direction:row}
+.proj.featured .proj-img{width:44%;aspect-ratio:auto;min-height:100%;border-bottom:0;border-right:1px solid var(--line)}
+.proj.featured h2{font-size:2.1rem}
+.proj.featured .proj-body{padding:2rem}
+@media (max-width:760px){
+  .proj.featured{flex-direction:column}
+  .proj.featured .proj-img{width:100%;aspect-ratio:16/9;min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+  .proj.featured h2{font-size:1.7rem}
+  .proj.featured .proj-body,.proj-body{padding:1.25rem}
+  .proj-grid{padding-bottom:6rem}
+}

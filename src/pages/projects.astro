@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { projects } from '../data/projects';
+import { postUrl } from '../lib/posts';
+import { url } from '../lib/url';
+import '../styles/projects.css';
+
+const list = projects
+  .filter((p) => !p.placeholder || import.meta.env.DEV)
+  .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.year - a.year);
+const tags = [...new Set(list.flatMap((p) => p.tags))].sort();
+const label = { active: 'Active', wip: 'In progress', archived: 'Archived' };
+---
+<Base title="Projects" description="Tools and experiments I've built.">
+  <main class="wrap">
+    <header class="page-head">
+      <h1>Projects</h1>
+      <p class="lede">Tools and experiments I've built{list.length ? `, ${list.length} so far` : ''}.</p>
+    </header>
+
+    {tags.length > 1 && (
+      <div class="tools">
+        <div class="chips" role="group" aria-label="Filter by topic">
+          <button class="chip" data-ptag="all" aria-pressed="true" type="button">All</button>
+          {tags.map((t) => <button class="chip" data-ptag={t} aria-pressed="false" type="button">{t}</button>)}
+        </div>
+      </div>
+    )}
+
+    <div class="proj-grid">
+      {list.map((p) => (
+        <article class:list={['proj', p.featured && 'featured', p.placeholder && 'ph']} data-tags={p.tags.join('|')}>
+          {p.image && <img class="proj-img" src={url(p.image.replace(/^\//, ''))} alt={`${p.name} preview`} loading="lazy" />}
+          <div class="proj-body">
+            <div class="proj-meta">
+              <span>{p.year}</span>
+              {p.status && <span class={`status ${p.status}`}>{label[p.status]}</span>}
+            </div>
+            <h2>{p.name}</h2>
+            <p>{p.description}</p>
+            <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+            <div class="proj-links">
+              {p.repo && <a href={p.repo} target="_blank" rel="noopener">Source code</a>}
+              {p.demo && <a href={p.demo} target="_blank" rel="noopener">Live demo</a>}
+              {p.writeup && <a href={postUrl(p.writeup)}>Read the writeup</a>}
+            </div>
+            {p.placeholder && <p class="muted">Placeholder, shown only in dev. Edit src/data/projects.ts.</p>}
+          </div>
+        </article>
+      ))}
+    </div>
+    {list.length === 0 && <p class="muted" style="padding-bottom:5rem">Nothing here yet. Add projects in src/data/projects.ts.</p>}
+  </main>
+</Base>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLElement>('[data-ptag]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.proj')];
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const t = c.dataset.ptag!;
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    cards.forEach((card) => (card.hidden = t !== 'all' && !card.dataset.tags!.split('|').includes(t)));
+  }));
+</script>

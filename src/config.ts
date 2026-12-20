@@ -6,6 +6,7 @@ export const site = {
   roles: ['Android Security Researcher', 'ARM64 Exploitation', 'CTF Player @p3rf3ctr00t'],
   avatar: 'avatar.svg', // put your picture in /public (e.g. avatar.png) and change this
   coffee: 'https://buymeacoffee.com/pl4int3xt', // your Buy Me a Coffee page
+  aboutImage: 'sonic.png',
   // Leave a link empty ('') and its icon is hidden.
   socials: {
     github: 'https://github.com/0xbinder',
