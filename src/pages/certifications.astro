@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { certifications } from '../data/certifications';
+const list = certifications.filter((c) => !c.placeholder || import.meta.env.DEV)
+  .sort((a, b) => b.date.localeCompare(a.date));
+const progress = list.filter((c) => c.status === 'in-progress');
+const earned = list.filter((c) => c.status !== 'in-progress');
+const years = [...new Set(earned.map((c) => c.date.slice(0, 4)))];
+const month = (d: string) => new Date(`${d}-01T00:00:00Z`).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Certifications" description="Credentials earned and in progress.">
+  <main class="wrap tl">
+    <header class="page-head">
+      <h1>Certifications</h1>
+      <p class="lede">Credentials I've earned and the ones I'm working towards.</p>
+    </header>
+    {list.length === 0 && <p class="muted">Nothing listed yet. Add entries in src/data/certifications.ts.</p>}
+    {[['In progress', progress], ...years.map((y) => [y, earned.filter((c) => c.date.startsWith(y))])].map(([label, items]: any) => items.length > 0 && (
+      <section class="tl-year">
+        <h2>{label}</h2>
+        <ul class="tl-list certs">
+          {items.map((c: any) => (
+            <li class={c.placeholder ? 'ph' : undefined}>
+              {c.badge && <img class="badge" src={c.badge} alt="" width="64" height="64" loading="lazy" />}
+              <div>
+                <strong>{c.url ? <a href={c.url} target="_blank" rel="noopener">{c.name}</a> : c.name}</strong>
+                <span class="muted">{c.issuer}, {c.status === 'in-progress' ? 'expected ' : ''}{month(c.date)}{c.id ? `, ID ${c.id}` : ''}</span>
+                {c.placeholder && <span class="muted">Placeholder. Shown only in dev, edit src/data/certifications.ts.</span>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </main>
+</Base>

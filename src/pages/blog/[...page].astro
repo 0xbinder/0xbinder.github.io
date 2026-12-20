@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import BlogBrowser from '../../components/BlogBrowser.astro';
+import { getPosts } from '../../lib/posts';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths({ paginate }: any) {
+  const posts = await getPosts();
+  return paginate(posts, { pageSize: 8 });
+}
+const { page } = Astro.props;
+const all = await getPosts();
+const cats = [...new Set(all.flatMap((p) => p.data.categories))].sort();
+---
+<Base title={page.currentPage > 1 ? `Blog, page ${page.currentPage}` : 'Blog'} description="Every writeup, searchable.">
+  <main class="wrap">
+    <header class="page-head">
+      <h1>Blog</h1>
+      <p class="lede">{all.length} {all.length === 1 ? "writeup" : "writeups"}. Search covers the full text of every post, not just this page. Prefer a timeline? <a href={url('archive/')}>Browse the archive</a>.</p>
+    </header>
+    <BlogBrowser posts={page.data} cats={cats} current={page.currentPage} last={page.lastPage} />
+  </main>
+</Base>

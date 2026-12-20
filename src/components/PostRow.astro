@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import { coverFor, fmt, postUrl, readingTime, type Post } from '../lib/posts';
+const { post: p, lead = false } = Astro.props as { post: Post; lead?: boolean };
+const cover = coverFor(p);
+---
+<li class={lead ? 'row lead' : 'row'}>
+  <a href={postUrl(p.id)}>
+    <time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+    <div class="row-main">
+      <h3>{p.data.title}</h3>
+      {p.data.description && <p>{p.data.description}</p>}
+      <span class="muted">{[...p.data.categories, `${readingTime(p.body)} min read`].join(', ')}</span>
+    </div>
+    {cover && <Image class="thumb" src={cover} alt="" width={320} loading="lazy" />}
+  </a>
+</li>

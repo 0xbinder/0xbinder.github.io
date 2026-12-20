@@ -1,0 +1,75 @@
+---
+import PostRow from './PostRow.astro';
+import { url } from '../lib/url';
+import type { Post } from '../lib/posts';
+const { posts, cats, current, last } = Astro.props as { posts: Post[]; cats: string[]; current: number; last: number };
+const href = (n: number) => url(n === 1 ? 'blog/' : `blog/${n}/`);
+const nums = [...new Set([1, current - 1, current, current + 1, last])].filter((n) => n >= 1 && n <= last).sort((a, b) => a - b);
+const items: (number | 'gap')[] = [];
+nums.forEach((n, i) => { if (i && n - nums[i - 1] > 1) items.push('gap'); items.push(n); });
+---
+<div data-browser data-index={url('search.json')}>
+  <div class="tools">
+    <div class="chips" role="group" aria-label="Filter by category">
+      <button class="chip" data-chip="all" aria-pressed="true" type="button">All</button>
+      {cats.map((c) => <button class="chip" data-chip={c} aria-pressed="false" type="button">{c}</button>)}
+    </div>
+    <input class="search" data-q type="search" placeholder="Search writeups" aria-label="Search all writeups" />
+  </div>
+  <p class="muted" data-count hidden aria-live="polite"></p>
+
+  <div data-static>
+    <ul class="rows">{posts.map((p, i) => <PostRow post={p} lead={current === 1 && i === 0} />)}</ul>
+    {posts.length === 0 && <p class="empty muted">No writeups yet. Add a folder with an index.md to src/content/posts.</p>}
+    {last > 1 && (
+      <nav class="pages" aria-label="Pagination">
+        {current > 1 ? <a href={href(current - 1)} rel="prev">Newer</a> : <span class="off">Newer</span>}
+        {items.map((n) => n === 'gap' ? <span class="off">…</span> : <a href={href(n)} aria-current={n === current ? 'page' : undefined}>{n}</a>)}
+        {current < last ? <a href={href(current + 1)} rel="next">Older</a> : <span class="off">Older</span>}
+      </nav>
+    )}
+  </div>
+
+  <ul class="rows" data-results hidden></ul>
+  <p class="empty muted" data-empty hidden></p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-browser]');
+  if (root) {
+    const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+    const chips = [...root.querySelectorAll<HTMLElement>('[data-chip]')];
+    const stat = root.querySelector<HTMLElement>('[data-static]')!;
+    const res = root.querySelector<HTMLElement>('[data-results]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    let index: any[] | null = null;
+    let cat = 'all';
+    let timer: number | undefined;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+    async function run() {
+      const t = q.value.trim().toLowerCase();
+      const active = !!t || cat !== 'all';
+      stat.hidden = active; res.hidden = !active; count.hidden = !active; empty.hidden = true;
+      if (!active) return;
+      try {
+        index ??= await (await fetch(root!.dataset.index!)).json();
+      } catch {
+        empty.textContent = 'Search could not load. Reload the page and try again.'; empty.hidden = false; return;
+      }
+      const terms = t.split(/\s+/).filter(Boolean);
+      const hits = index!.filter((p) => (cat === 'all' || p.c.includes(cat)) && terms.every((w) => p.s.includes(w)));
+      res.innerHTML = hits.map((p) =>
+        `<li class="row"><a href="${esc(p.u)}"><time datetime="${p.d}">${esc(p.f)}</time><div class="row-main"><h3>${esc(p.t)}</h3>${p.x ? `<p>${esc(p.x)}</p>` : ''}<span class="muted">${esc([...p.c, p.m + ' min read'].join(', '))}</span></div></a></li>`).join('');
+      count.textContent = `${hits.length} ${hits.length === 1 ? 'writeup' : 'writeups'} found across the whole blog`;
+      if (!hits.length) { empty.textContent = 'No writeups match. Clear the search or pick another category.'; empty.hidden = false; }
+    }
+    q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 120); });
+    chips.forEach((c) => c.addEventListener('click', () => {
+      cat = c.dataset.chip!;
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      run();
+    }));
+  }
+</script>

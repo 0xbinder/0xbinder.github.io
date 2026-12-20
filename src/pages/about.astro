@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config';
+import { url } from '../lib/url';
+---
+<Base title="About" description={site.bio}>
+  <main class="wrap">
+    <header class="page-head">
+      <h1>About</h1>
+      <p class="lede">{site.bio}</p>
+    </header>
+    <div class="post"><div class="prose">
+      {/* Edit the text below to make it yours. */}
+      <h2>What you'll find here</h2>
+      <p>Android internals such as Binder, intents and ADB. Mobile app testing: SSL pinning bypasses, Frida hooking and APK reversing. And writeups from CTFs and labs, written as I solved them, including the wrong turns.</p>
+      <h2>How I write</h2>
+      <p>Each post follows the path I took, with commands and screenshots. Flags stay blurred until you click them, so you can read along without spoilers.</p>
+      <h2>Elsewhere</h2>
+      <p><a href={site.github}>GitHub</a>, or follow along with the <a href={url('rss.xml')}>RSS feed</a>.</p>
+    </div></div>
+  </main>
+</Base>

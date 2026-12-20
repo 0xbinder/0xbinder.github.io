@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, postUrl, readingTime } from '../lib/posts';
+const posts = await getPosts();
+const years = new Map<number, Map<number, typeof posts>>();
+for (const p of posts) {
+  const y = p.data.date.getUTCFullYear(), m = p.data.date.getUTCMonth();
+  if (!years.has(y)) years.set(y, new Map());
+  const months = years.get(y)!;
+  if (!months.has(m)) months.set(m, []);
+  months.get(m)!.push(p);
+}
+const monthName = (y: number, m: number) => new Date(Date.UTC(y, m)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+---
+<Base title="Archive" description="Every writeup, by date.">
+  <main class="wrap tl">
+    <header class="page-head">
+      <h1>Archive</h1>
+      <p class="lede">{posts.length} {posts.length === 1 ? "writeup" : "writeups"}, newest first.</p>
+    </header>
+    {[...years].map(([y, months]) => (
+      <section class="tl-year">
+        <h2>{y}</h2>
+        {[...months].map(([m, list]) => (
+          <div class="tl-group">
+            <h3 class="tl-label">{monthName(y, m)}</h3>
+            <ul class="tl-list">
+              {list.map((p) => (
+                <li>
+                  <a href={postUrl(p.id)}>
+                    <strong>{p.data.title}</strong>
+                    <span class="muted">{p.data.date.toISOString().slice(0, 10)}, {readingTime(p.body)} min read{p.data.categories.length ? `, ${p.data.categories.join(', ')}` : ''}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    ))}
+    {posts.length === 0 && <p class="muted">Nothing here yet.</p>}
+  </main>
+</Base>
