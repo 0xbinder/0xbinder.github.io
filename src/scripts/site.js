@@ -105,6 +105,24 @@ const hdr = document.querySelector('.bar');
 let lastY = 0;
 addEventListener('scroll', () => {
   const y = scrollY;
-  if (hdr && innerWidth <= 760) hdr.classList.toggle('hide', y > lastY && y > 120);
+  if (hdr && innerWidth <= 760 && !document.body.classList.contains('menu-open')) {
+    hdr.classList.toggle('hide', y > lastY && y > 120);
+  }
   lastY = y;
 }, { passive: true });
+
+// Phones: hamburger opens the nav as a dropdown panel
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+const scrim = document.getElementById('scrim');
+function setMenu(open) {
+  document.body.classList.toggle('menu-open', open);
+  burger?.setAttribute('aria-expanded', String(open));
+  burger?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  if (open) hdr?.classList.remove('hide');
+}
+burger?.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+scrim?.addEventListener('click', () => setMenu(false));
+menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+addEventListener('resize', () => { if (innerWidth > 760) setMenu(false); });
